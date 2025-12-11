@@ -29,18 +29,25 @@ const TaskCreateForm = ({
   statuses,
   formData,
 }: TaskCreateFormProps) => {
-  const [formState, action, isPending] = useActionState(actions.createTask, {
-    errors: {},
-  });
+  const taskId = formData ? formData.get("id") : null;
+  const [formState, action, isPending] = useActionState(
+    formData ? actions.editTask : actions.createTask,
+    {
+      errors: {},
+    }
+  );
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     formData.set("assignedToId", selectedUserId || "");
 
-    startTransition(() => {
-      action(formData);
-    });
+    if (taskId) {
+      formData.set("id", taskId as string);
+    }
+      startTransition(() => {
+        action(formData);
+      });
   };
 
   const [selectedUserId, setSelectedUserId] = React.useState<string | null>(
@@ -110,7 +117,7 @@ const TaskCreateForm = ({
       validationBehavior="aria"
     >
       <h3 className="text-xl font-bold">
-        {formData?.get("title") ? "Edit Task" : "Create an Issue"}
+        {formData ? "Edit Ticket" : "Create a Ticket"}
       </h3>
       <Input
         label="Title"
@@ -142,7 +149,7 @@ const TaskCreateForm = ({
         labelPlacement="outside"
         isInvalid={!!formState.errors.ticketType}
         errorMessage={formState.errors.ticketType?.join(", ")}
-        selectedKeys={
+        defaultSelectedKeys={
           formData?.get("ticketType")
             ? [formData.get("ticketType") as string]
             : undefined
@@ -160,7 +167,7 @@ const TaskCreateForm = ({
         labelPlacement="outside"
         isInvalid={!!formState.errors.status}
         errorMessage={formState.errors.status?.join(", ")}
-        selectedKeys={
+        defaultSelectedKeys={
           formData?.get("status")
             ? [formData.get("status") as string]
             : undefined

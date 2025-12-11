@@ -17,6 +17,7 @@ const EditTask = async ({ params }: EditTaskProps) => {
 
   const formData = new FormData();
   if (taskData) {
+    formData.append("id", taskId);
     formData.append("title", taskData.title);
     formData.append("description", taskData.description || "");
     formData.append("ticketType", taskData.ticketType || "");
